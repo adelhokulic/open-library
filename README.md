@@ -4,6 +4,10 @@ A responsive React application for searching and browsing books with the free [O
 
 Users can search by title, author, or ISBN, filter by language, and open detailed pages for books and authors.
 
+**Live demo:** [open-library-lime.vercel.app](https://open-library-lime.vercel.app)
+
+This project is part of my [portfolio](https://github.com/adelhokulic/cv-portfolio), and its color palette matches the portfolio design.
+
 ## Features
 
 - **Book discovery:** the home page loads books on the topic of programming
@@ -13,7 +17,14 @@ Users can search by title, author, or ISBN, filter by language, and open detaile
 - **Subject browsing:** select a subject to see related books, using a shareable URL
 - **Author pages:** biography, birth and death dates, and a list of works
 - **Complete UI states:** loading spinner, error messages, empty results, and fallbacks for missing covers, descriptions, and authors
-- **Responsive layout:** built mobile-friendly with React Bootstrap
+- **Modern responsive UI:** dark hero with a floating search card, an animated card grid with hover effects, and layouts that adapt from phone to desktop
+
+## Design
+
+- Built entirely with React Bootstrap components, customized through CSS variables
+- Dark navigation, hero, and footer combined with a light content area
+- Color palette, rounded corners, and shadows shared with my portfolio
+- Subtle entrance and hover animations that respect the reduced motion setting
 
 ## Tech Stack
 
@@ -73,10 +84,12 @@ To create a production build, run `npm run build`.
 
 ```text
 src/
-├── components/   Reusable UI: navigation, footer, search form, book cards, loader
+├── components/   Reusable UI: navigation, footer, search form, book list and cards, book details card, loader
 ├── fetchApi/     Open Library requests and response mapping
 ├── pages/        Route pages: Home, BookDetails, AuthorDetails
 ├── App.js        Application layout and routes
+├── App.css       Layout and component styles
+├── index.css     Theme colors and Bootstrap overrides
 └── index.js      Application entry point
 ```
 

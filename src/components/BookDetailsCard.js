@@ -6,7 +6,10 @@ const BookDetailsCard = ({ book }) => {
 		? `${process.env.REACT_APP_COVERS_API}/${book.coverId}-L.jpg`
 		: "/no-cover.svg";
 	return (
-		<Container className="my-4">
+		<Container className="app-page">
+			<Link to="/" className="back-link">
+				<span aria-hidden="true">←</span> Back to books
+			</Link>
 			<Card className="book-details">
 				<Row className="g-0">
 					<Col xs={12} md={4} className="book-details__media">
@@ -45,7 +48,7 @@ const BookDetailsCard = ({ book }) => {
 											to={`/?subject=${encodeURIComponent(subject)}`}
 											key={subject}
 										>
-											<Badge bg="secondary" className="fw-normal">
+											<Badge bg="" className="subject-tag">
 												{subject}
 											</Badge>
 										</Link>

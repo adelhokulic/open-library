@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Container } from "react-bootstrap";
+import { Alert, Container } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import { fetchBookDetails } from "../fetchApi/fetch";
 import Loader from "../components/Loader";
@@ -29,10 +29,10 @@ const BookDetails = () => {
 	if (isLoading) return <Loader />;
 	if (errorMessage)
 		return (
-			<Container className="my-4">
-				<p className="error-message" role="alert">
+			<Container className="app-page">
+				<Alert variant="danger" className="app-alert">
 					{errorMessage}
-				</p>
+				</Alert>
 			</Container>
 		);
 

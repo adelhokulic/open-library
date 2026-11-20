@@ -5,7 +5,7 @@ import {
 	fetchSearchedBooks,
 } from "../fetchApi/fetch";
 import BookList from "../components/BookList";
-import { Button, Container } from "react-bootstrap";
+import { Alert, Button, Container } from "react-bootstrap";
 import SearchForm from "../components/SearchForm";
 import Loader from "../components/Loader";
 import { useSearchParams } from "react-router-dom";
@@ -86,41 +86,61 @@ const Home = () => {
 	};
 
 	return (
-		<Container className="my-4">
-			{errorMessage && (
-				<p className="error-message" role="alert">
-					{errorMessage}
-				</p>
-			)}
-			<SearchForm onLoadBooks={loadBooks} />
-			{isBooksLoading ? (
-				<Loader />
-			) : books.length === 0 && !errorMessage ? (
-				<p className="empty-message">No books found.</p>
-			) : (
-				<BookList books={books} />
-			)}
-			{!isBooksLoading && books.length > 0 && (
-				<div className="pagination-controls">
-					<Button
-						variant="outline-dark"
-						className="pagination-controls__button"
-						disabled={currentPage === 1}
-						onClick={() => changePage(currentPage - 1)}
-					>
-						Previous
-					</Button>
-					<Button
-						variant="dark"
-						className="pagination-controls__button"
-						disabled={currentPage >= Math.ceil(totalBooks / books_per_page)}
-						onClick={() => changePage(currentPage + 1)}
-					>
-						Next
-					</Button>
+		<>
+			<section className="hero">
+				<Container className="hero__inner">
+					<p className="hero__eyebrow">Open Library</p>
+					<h1 className="hero__title">
+						Find your next <span>book</span>
+					</h1>
+					<p className="hero__text">
+						Search millions of titles by title, author or ISBN and filter the
+						results by language.
+					</p>
+				</Container>
+			</section>
+
+			<Container className="home-content">
+				<div className="search-card">
+					<SearchForm onLoadBooks={loadBooks} />
 				</div>
-			)}
-		</Container>
+
+				<div className="results">
+					{errorMessage && (
+						<Alert variant="danger" className="app-alert">
+							{errorMessage}
+						</Alert>
+					)}
+					{isBooksLoading ? (
+						<Loader />
+					) : books.length === 0 && !errorMessage ? (
+						<p className="empty-message">No books found.</p>
+					) : (
+						<BookList books={books} />
+					)}
+					{!isBooksLoading && books.length > 0 && (
+						<div className="pagination-controls">
+							<Button
+								variant="outline-primary"
+								className="pagination-controls__button"
+								disabled={currentPage === 1}
+								onClick={() => changePage(currentPage - 1)}
+							>
+								<span aria-hidden="true">←</span> Previous
+							</Button>
+							<Button
+								variant="primary"
+								className="pagination-controls__button"
+								disabled={currentPage >= Math.ceil(totalBooks / books_per_page)}
+								onClick={() => changePage(currentPage + 1)}
+							>
+								Next <span aria-hidden="true">→</span>
+							</Button>
+						</div>
+					)}
+				</div>
+			</Container>
+		</>
 	);
 };
 

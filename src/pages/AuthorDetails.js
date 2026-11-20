@@ -1,8 +1,8 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import BookList from "../components/BookList";
 import { useEffect, useState } from "react";
 import { fetchAuthorDetails } from "../fetchApi/fetch";
-import { Container } from "react-bootstrap";
+import { Alert, Container } from "react-bootstrap";
 import Loader from "../components/Loader";
 
 const AuthorDetails = () => {
@@ -29,14 +29,17 @@ const AuthorDetails = () => {
 	if (isLoading) return <Loader />;
 	if (errorMessage)
 		return (
-			<Container className="my-4">
-				<p className="error-message" role="alert">
+			<Container className="app-page">
+				<Alert variant="danger" className="app-alert">
 					{errorMessage}
-				</p>
+				</Alert>
 			</Container>
 		);
 	return (
-		<Container className="my-4">
+		<Container className="app-page">
+			<Link to="/" className="back-link">
+				<span aria-hidden="true">←</span> Back to books
+			</Link>
 			<section className="author-details">
 				<h1 className="author-details__name">{author.name}</h1>
 				<div className="author-details__dates">
@@ -46,7 +49,7 @@ const AuthorDetails = () => {
 				<p className="author-details__bio">{author.bio}</p>
 			</section>
 
-			<h2 className="author-details__works-heading">Works</h2>
+			<h2 className="section-heading">Works</h2>
 			<BookList books={author.works} />
 		</Container>
 	);
