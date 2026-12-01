@@ -17,13 +17,8 @@ const Home = () => {
 	const [books, setBooks] = useState([]);
 	const [isBooksLoading, setIsBooksLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState("");
-	const [currentPage, setCurrentPage] = useState(1);
 	const [totalBooks, setTotalBooks] = useState(0);
-	const [lastSearch, setLastSearch] = useState({
-		searchTerm: "",
-		searchBy: "title",
-		language: "",
-	});
+
 	const subject = searchParams.get("subject") || null;
 	const query = searchParams.get("q") || "";
 	const searchBy = searchParams.get("by") || "title";
@@ -39,7 +34,13 @@ const Home = () => {
 				setErrorMessage("");
 				let data;
 				if (subject) {
-					data = await fetchSearchedBooks(subject, "subject", "", page, controller.signal);
+					data = await fetchSearchedBooks(
+						subject,
+						"subject",
+						"",
+						page,
+						controller.signal,
+					);
 				} else if (query) {
 					data = await fetchSearchedBooks(
 						query,
@@ -69,41 +70,18 @@ const Home = () => {
 		return () => controller.abort();
 	}, [subject, query, searchBy, language, page]);
 
-	const loadBooks = async (searchTerm, searchBy, language, pageToLoad = 1) => {
-		setIsBooksLoading(true);
-		setErrorMessage("");
-		try {
-			const data =
-				searchTerm === ""
-					? await fetchHomeBooks(pageToLoad)
-					: await fetchSearchedBooks(
-							searchTerm,
-							searchBy,
-							language,
-							pageToLoad,
-						);
-			setBooks(data.books);
-			setTotalBooks(data.total);
-			setCurrentPage(pageToLoad);
-			setLastSearch({
-				searchTerm: searchTerm,
-				searchBy: searchBy,
-				language: language,
-			});
-		} catch (error) {
-			setErrorMessage("Something went wrong. Please try again.");
-		} finally {
-			setIsBooksLoading(false);
+	const handleSearch = (searchTerm, searchBy, language) => {
+		if (searchTerm === "") {
+			setSearchParams({});
+			return;
 		}
+		setSearchParams({ q: searchTerm, by: searchBy, lang: language });
 	};
 
 	const changePage = (nextPage) => {
-		loadBooks(
-			lastSearch.searchTerm,
-			lastSearch.searchBy,
-			lastSearch.language,
-			nextPage,
-		);
+		const nextParams = new URLSearchParams(searchParams);
+		nextParams.set("page", nextPage);
+		setSearchParams(nextParams);
 	};
 
 	return (
@@ -123,7 +101,13 @@ const Home = () => {
 
 			<Container className="home-content">
 				<div className="search-card">
-					<SearchForm onLoadBooks={loadBooks} />
+					<SearchForm
+						key={searchParams.toString()}
+						initialSearchTerm={query}
+						initialSearchBy={searchBy}
+						initialLanguage={language}
+						onLoadBooks={handleSearch}
+					/>
 				</div>
 
 				<div className="results">
@@ -144,16 +128,16 @@ const Home = () => {
 							<Button
 								variant="outline-primary"
 								className="pagination-controls__button"
-								disabled={currentPage === 1}
-								onClick={() => changePage(currentPage - 1)}
+								disabled={page === 1}
+								onClick={() => changePage(page - 1)}
 							>
 								<span aria-hidden="true">←</span> Previous
 							</Button>
 							<Button
 								variant="primary"
 								className="pagination-controls__button"
-								disabled={currentPage >= Math.ceil(totalBooks / books_per_page)}
-								onClick={() => changePage(currentPage + 1)}
+								disabled={page >= Math.ceil(totalBooks / books_per_page)}
+								onClick={() => changePage(page + 1)}
 							>
 								Next <span aria-hidden="true">→</span>
 							</Button>

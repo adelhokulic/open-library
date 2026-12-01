@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { Button, Col, Form, Row } from "react-bootstrap";
 
-const SearchForm = ({ onLoadBooks }) => {
-	const [searchTerm, setSearchTerm] = useState("");
-	const [searchBy, setSearchBy] = useState("title");
-	const [language, setLanguage] = useState("");
+const SearchForm = ({
+	onLoadBooks,
+	initialSearchTerm,
+	initialSearchBy,
+	initialLanguage,
+}) => {
+	const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
+	const [searchBy, setSearchBy] = useState(initialSearchBy);
+	const [language, setLanguage] = useState(initialLanguage);
 	const handleSubmit = (e) => {
 		e.preventDefault();
 		onLoadBooks(searchTerm.trim(), searchBy, language);
