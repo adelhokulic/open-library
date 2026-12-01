@@ -9,8 +9,11 @@ import { Alert, Button, Container } from "react-bootstrap";
 import SearchForm from "../components/SearchForm";
 import Loader from "../components/Loader";
 import { useSearchParams } from "react-router-dom";
+import axios from "axios";
 
 const Home = () => {
+	const [searchParams, setSearchParams] = useSearchParams();
+
 	const [books, setBooks] = useState([]);
 	const [isBooksLoading, setIsBooksLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState("");
@@ -21,34 +24,50 @@ const Home = () => {
 		searchBy: "title",
 		language: "",
 	});
-	const [searchParams] = useSearchParams();
 	const subject = searchParams.get("subject") || null;
+	const query = searchParams.get("q") || "";
+	const searchBy = searchParams.get("by") || "title";
+	const language = searchParams.get("lang") || "";
+	const page = Number(searchParams.get("page")) || 1;
 
 	useEffect(() => {
+		const controller = new AbortController();
+
 		const loadInitialBooks = async () => {
 			setIsBooksLoading(true);
-
 			try {
 				setErrorMessage("");
-				const data = subject
-					? await fetchSearchedBooks(subject, "subject", "", 1)
-					: await fetchHomeBooks(1);
+				let data;
+				if (subject) {
+					data = await fetchSearchedBooks(subject, "subject", "", page, controller.signal);
+				} else if (query) {
+					data = await fetchSearchedBooks(
+						query,
+						searchBy,
+						language,
+						page,
+						controller.signal,
+					);
+				} else {
+					data = await fetchHomeBooks(page, controller.signal);
+				}
 				setBooks(data.books);
 				setTotalBooks(data.total);
-				setCurrentPage(1);
-				setLastSearch({
-					searchTerm: subject || "",
-					searchBy: subject ? "subject" : "title",
-					language: "",
-				});
 			} catch (error) {
+				if (axios.isCancel(error)) {
+					return;
+				}
 				setErrorMessage("Something went wrong. Please try again.");
 			} finally {
+				if (controller.signal.aborted) {
+					return;
+				}
 				setIsBooksLoading(false);
 			}
 		};
 		loadInitialBooks();
-	}, [subject]);
+		return () => controller.abort();
+	}, [subject, query, searchBy, language, page]);
 
 	const loadBooks = async (searchTerm, searchBy, language, pageToLoad = 1) => {
 		setIsBooksLoading(true);

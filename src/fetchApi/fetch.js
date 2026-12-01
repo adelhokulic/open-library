@@ -2,10 +2,16 @@ import axios from "axios";
 
 export const books_per_page = 12;
 
-export const fetchHomeBooks = async (page) => {
+export const fetchHomeBooks = async (page, signal) => {
 	const response = await axios.get(
 		`${process.env.REACT_APP_OPEN_LIBRARY_API}/subjects/programming.json`,
-		{ params: { limit: books_per_page, offset: (page - 1) * books_per_page } },
+		{
+			params: {
+				limit: books_per_page,
+				offset: (page - 1) * books_per_page,
+			},
+			signal,
+		},
 	);
 	return {
 		books: response.data.works.map((book) => {
@@ -30,6 +36,7 @@ export const fetchSearchedBooks = async (
 	searchBy,
 	language,
 	page,
+	signal,
 ) => {
 	const response = await axios.get(
 		`${process.env.REACT_APP_OPEN_LIBRARY_API}/search.json`,
@@ -40,6 +47,7 @@ export const fetchSearchedBooks = async (
 				language: language !== "" ? language : undefined,
 				page: page,
 			},
+			signal
 		},
 	);
 
@@ -90,15 +98,17 @@ export const fetchBookDetails = async (id, signal) => {
 	};
 };
 
-export const fetchAuthorDetails = async (id) => {
+export const fetchAuthorDetails = async (id, signal) => {
 	const response = await axios.get(
 		`${process.env.REACT_APP_OPEN_LIBRARY_API}/authors/${id}.json`,
+		{ signal },
 	);
 	const author = response.data;
 	const works = await axios.get(
 		`${process.env.REACT_APP_OPEN_LIBRARY_API}/authors/${id}/works.json`,
 		{
 			params: { limit: 12 },
+			signal,
 		},
 	);
 	const worksData = works.data;

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchAuthorDetails } from "../fetchApi/fetch";
 import { Alert, Container } from "react-bootstrap";
 import Loader from "../components/Loader";
+import axios from "axios";
 
 const AuthorDetails = () => {
 	const params = useParams();
@@ -13,18 +14,28 @@ const AuthorDetails = () => {
 	const [errorMessage, setErrorMessage] = useState("");
 
 	useEffect(() => {
+		const controller = new AbortController();
+
 		const loadAuthorData = async () => {
 			try {
 				setErrorMessage("");
-				const data = await fetchAuthorDetails(params.id);
+				setIsLoading(true);
+				const data = await fetchAuthorDetails(params.id, controller.signal);
 				setAuthor(data);
 			} catch (error) {
+				if (axios.isCancel(error)) {
+					return;
+				}
 				setErrorMessage("Something went wrong. Please try again.");
 			} finally {
+				if (controller.signal.aborted) {
+					return;
+				}
 				setIsLoading(false);
 			}
 		};
 		loadAuthorData();
+		return () => controller.abort();
 	}, [params.id]);
 
 	if (isLoading) return <Loader />;
