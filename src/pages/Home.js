@@ -43,8 +43,9 @@ const Home = () => {
 				});
 			} catch (error) {
 				setErrorMessage("Something went wrong. Please try again.");
+			} finally {
+				setIsBooksLoading(false);
 			}
-			setIsBooksLoading(false);
 		};
 		loadInitialBooks();
 	}, [subject]);
@@ -72,8 +73,9 @@ const Home = () => {
 			});
 		} catch (error) {
 			setErrorMessage("Something went wrong. Please try again.");
+		} finally {
+			setIsBooksLoading(false);
 		}
-		setIsBooksLoading(false);
 	};
 
 	const changePage = (nextPage) => {

@@ -20,8 +20,9 @@ const AuthorDetails = () => {
 				setAuthor(data);
 			} catch (error) {
 				setErrorMessage("Something went wrong. Please try again.");
+			} finally {
+				setIsLoading(false);
 			}
-			setIsLoading(false);
 		};
 		loadAuthorData();
 	}, [params.id]);

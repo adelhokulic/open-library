@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import { fetchBookDetails } from "../fetchApi/fetch";
 import Loader from "../components/Loader";
 import BookDetailsCard from "../components/BookDetailsCard";
+import axios from "axios";
 
 const BookDetails = () => {
 	const params = useParams();
@@ -13,17 +14,26 @@ const BookDetails = () => {
 	const [errorMessage, setErrorMessage] = useState("");
 
 	useEffect(() => {
+		const controller = new AbortController();
 		const loadBook = async () => {
 			try {
 				setErrorMessage("");
-				const data = await fetchBookDetails(params.id);
+				const data = await fetchBookDetails(params.id, controller.signal);
 				setBook(data);
 			} catch (error) {
+				if (axios.isCancel(error)) {
+					return;
+				}
 				setErrorMessage("Something went wrong. Please try again.");
+			} finally {
+				if (controller.signal.aborted) {
+					return;
+				}
+				setIsLoading(false);
 			}
-			setIsLoading(false);
 		};
 		loadBook();
+		return () => controller.abort();
 	}, [params.id]);
 
 	if (isLoading) return <Loader />;

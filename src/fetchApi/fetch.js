@@ -12,9 +12,11 @@ export const fetchHomeBooks = async (page) => {
 			return {
 				id: book.key.replace("/works/", ""),
 				title: book.title,
-				authors: book.authors.map((author) => {
-					return author.name;
-				}),
+				authors: !book.authors
+					? []
+					: book.authors.map((author) => {
+							return author.name;
+						}),
 				year: book.first_publish_year,
 				coverId: book.cover_id,
 			};
@@ -55,9 +57,10 @@ export const fetchSearchedBooks = async (
 	};
 };
 
-export const fetchBookDetails = async (id) => {
+export const fetchBookDetails = async (id, signal) => {
 	const response = await axios.get(
 		`${process.env.REACT_APP_OPEN_LIBRARY_API}/works/${id}.json`,
+		{ signal },
 	);
 	const data = response.data;
 	let authorName = "Unknown author";
@@ -67,6 +70,7 @@ export const fetchBookDetails = async (id) => {
 		authorId = authorKey.replace("/authors/", "");
 		const author = await axios.get(
 			`${process.env.REACT_APP_OPEN_LIBRARY_API}${authorKey}.json`,
+			{ signal },
 		);
 		authorName = author.data.name;
 	}
